@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STVLD — Full-Service Freelancer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E2C575;
+    --gold-dark: #8B6914;
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --bg3: #161616;
+    --surface: #1a1a1a;
+    --border: rgba(201,168,76,0.15);
+    --border-subtle: rgba(255,255,255,0.06);
+    --text: #f0ece0;
+    --text-muted: rgba(240,236,224,0.5);
+    --text-dim: rgba(240,236,224,0.25);
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* Custom Cursor */
+  #cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 20px; height: 20px; }
+  body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { border-color: var(--gold); transform: translate(-50%,-50%) scale(1.5); }
+
+  /* Noise Texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(8,8,8,0.7);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: padding 0.4s;
+  }
+  nav.scrolled { padding: 1rem 4rem; }
+
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid var(--gold);
+    padding: 0.6rem 1.5rem;
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--bg); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    font-family: var(--serif);
+    font-size: clamp(10rem, 22vw, 22rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.06);
+    right: -2rem; bottom: -2rem;
+    pointer-events: none;
+    user-select: none;
+    line-height: 0.85;
+  }
+
+  .hero-line {
+    position: absolute;
+    top: 0; left: 4rem;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.2;
+  }
+
+  .hero-content { max-width: 820px; position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block; width: 2rem; height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 3rem;
+    font-weight: 400;
+  }
+
+  .hero-actions { display: flex; align-items: center; gap: 2rem; }
+
+  .btn-primary {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 1rem 2.5rem;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-ghost {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    transition: color 0.3s;
+  }
+  .btn-ghost::after {
+    content: '→';
+    transition: transform 0.3s;
+    color: var(--gold);
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-ghost:hover::after { transform: translateX(6px); }
+
+  .hero-stats {
+    display: flex; gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    padding: 8rem 4rem;
+    position: relative;
+  }
+
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .section-tag::before {
+    content: '';
+    display: block; width: 1.5rem; height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* ─── ÜBER MICH ─── */
+  #about { background: var(--bg2); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .about-visual {
+    position: relative;
+    aspect-ratio: 4/5;
+    overflow: hidden;
+  }
+  .about-visual-inner {
+    width: 100%; height: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .about-initials {
+    font-family: var(--serif);
+    font-size: 8rem;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--gold-dark);
+    letter-spacing: 0.1em;
+    opacity: 0.4;
+  }
+  .about-visual-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    background: var(--gold);
+    color: var(--bg);
+    padding: 1.5rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.4;
+    min-width: 120px;
+  }
+  .about-visual-badge strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .about-text h2 { margin-bottom: 1.5rem; }
+  .about-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .about-body {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skill-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.9rem;
+    background: rgba(201,168,76,0.04);
+  }
+
+  /* ─── SERVICES ─── */
+  #services { background: var(--bg); }
+
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    margin-bottom: 4rem;
+  }
+  .services-intro {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    align-self: end;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .service-card {
+    background: var(--bg);
+    padding: 2.5rem;
+    transition: background 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.5s ease;
+  }
+  .service-card:hover { background: var(--bg3); }
+  .service-card:hover::before { width: 100%; }
+
+  .service-num {
+    font-family: var(--serif);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--gold-dark);
+    margin-bottom: 1.5rem;
+  }
+  .service-icon {
+    font-size: 2rem;
+    margin-bottom: 1.25rem;
+    display: block;
+  }
+  .service-name {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+  .service-desc {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .service-items {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .service-items li {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding-left: 1rem;
+    position: relative;
+  }
+  .service-items li::before {
+    content: '—';
+    position: absolute; left: 0;
+    color: var(--gold-dark);
+    font-size: 0.7rem;
+  }
+
+  /* ─── PORTFOLIO ─── */
+  #portfolio { background: var(--bg2); }
+
+  .portfolio-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 3rem;
+  }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1rem;
+  }
+
+  .project-card {
+    background: var(--bg3);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    position: relative;
+    cursor: none;
+    transition: border-color 0.4s;
+  }
+  .project-card:hover { border-color: var(--border); }
+
+  .project-card:nth-child(1) { grid-column: 1 / 8; }
+  .project-card:nth-child(2) { grid-column: 8 / 13; }
+  .project-card:nth-child(3) { grid-column: 1 / 5; }
+  .project-card:nth-child(4) { grid-column: 5 / 9; }
+  .project-card:nth-child(5) { grid-column: 9 / 13; }
+
+  .project-visual {
+    height: 220px;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card:nth-child(1) .project-visual { height: 280px; }
+
+  .project-visual-pattern {
+    position: absolute; inset: 0;
+    opacity: 0.15;
+  }
+
+  .project-tag-overlay {
+    position: absolute; top: 1rem; left: 1rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: var(--bg);
+    padding: 0.3rem 0.7rem;
+  }
+
+  .project-num-overlay {
+    position: absolute; bottom: 1rem; right: 1.25rem;
+    font-family: var(--serif);
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .project-info { padding: 1.5rem; }
+  .project-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .project-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+
+  /* ─── KONTAKT ─── */
+  #contact {
+    background: var(--bg);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .contact-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .contact-title {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .contact-title em { font-style: italic; color: var(--gold); }
+  .contact-text {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .contact-email {
+    font-family: var(--serif);
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-weight: 700;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-dark);
+    padding-bottom: 0.25rem;
+    transition: border-color 0.3s, color 0.3s;
+    display: inline-block;
+    margin-bottom: 3rem;
+  }
+  .contact-email:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+  .contact-links {
+    display: flex; align-items: center; justify-content: center; gap: 2rem;
+    margin-top: 2rem;
+  }
+  .contact-link {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .contact-link:hover { color: var(--gold); }
+  .contact-dot { width: 3px; height: 3px; background: var(--text-dim); border-radius: 50%; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 2rem 4rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.35s; }
+  .reveal-delay-4 { transition-delay: 0.5s; }
+
+  /* ─── SVG PATTERNS ─── */
+  .pattern-grid {
+    background-image:
+      linear-gradient(rgba(201,168,76,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+  .pattern-dots {
+    background-image: radial-gradient(rgba(201,168,76,0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+  .pattern-lines {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(201,168,76,0.04),
+      rgba(201,168,76,0.04) 1px,
+      transparent 1px,
+      transparent 16px
+    );
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">ST<span>V</span>LD</a>
+  <ul class="nav-links">
+    <li><a href="#about">Über mich</a></li>
+    <li><a href="#services">Leistungen</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Kontakt</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-line"></div>
+  <div class="hero-bg-text">STVLD</div>
+  <div class="hero-content">
+    <div class="hero-tag reveal">Full-Service Freelancer</div>
+    <h1 class="hero-title reveal reveal-delay-1">
+      Digitale<br>
+      Präsenz.<br>
+      <em>Echte</em> Resultate.
+    </h1>
+    <p class="hero-sub reveal reveal-delay-2">
+      Ich verbinde strategisches Denken mit handwerklicher Präzision — 
+      von der ersten Idee bis zum fertigen Produkt.
+    </p>
+    <div class="hero-actions reveal reveal-delay-3">
+      <a href="#portfolio" class="btn-primary">Projekte ansehen</a>
+      <a href="#contact" class="btn-ghost">Zusammenarbeiten</a>
+    </div>
+    <div class="hero-stats reveal reveal-delay-4">
+      <div>
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Projekte</div>
+      </div>
+      <div>
+        <div class="stat-num">5+</div>
+        <div class="stat-label">Jahre Erfahrung</div>
+      </div>
+      <div>
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Zufriedene Kunden</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÜBER MICH -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-visual-inner">
+        <div class="pattern-dots"></div>
+        <div class="about-initials">STV</div>
+      </div>
+      <div class="about-visual-badge">
+        <strong>Full</strong>
+        Service
+      </div>
+    </div>
+    <div class="about-text">
+      <div class="section-tag reveal">Über mich</div>
+      <h2 class="section-title reveal reveal-delay-1">Ich baue,<br>was <em>wirkt</em>.</h2>
+      <p class="about-lead reveal reveal-delay-2">
+        Als Full-Service Freelancer begleite ich Unternehmen und Marken 
+        von der Strategie bis zur Umsetzung — digital, durchdacht und mit 
+        Liebe zum Detail.
+      </p>
+      <p class="about-body reveal reveal-delay-3">
+        Mein Ansatz ist einfach: Ich lerne dein Business kennen, verstehe 
+        deine Ziele und entwickle Lösungen, die nicht nur gut aussehen, 
+        sondern wirklich funktionieren. Kein Blabla, kein Overhead — 
+        nur ehrliche Arbeit und messbare Ergebnisse.
+      </p>
+      <div class="skill-tags reveal reveal-delay-4">
+        <span class="skill-tag">WordPress</span>
+        <span class="skill-tag">Elementor</span>
+        <span class="skill-tag">Meta Ads</span>
+        <span class="skill-tag">Branding</span>
+        <span class="skill-tag">UX Design</span>
+        <span class="skill-tag">Strategie</span>
+        <span class="skill-tag">SEO</span>
+        <span class="skill-tag">Copywriting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-tag reveal">Leistungen</div>
+      <h2 class="section-title reveal reveal-delay-1">Was ich<br>für dich <em>tue</em>.</h2>
+    </div>
+    <p class="services-intro reveal reveal-delay-2">
+      Drei Kernkompetenzen, eine Anlaufstelle. Egal ob du eine neue Website 
+      brauchst, deine Marke schärfen willst oder mit Ads wachsen möchtest — 
+      ich bin dabei.
+    </p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <span class="service-icon">◈</span>
+      <div class="service-name">Web Design &<br>Development</div>
+      <p class="service-desc">Websites, die konvertieren. Ich baue schnelle, moderne und benutzerfreundliche Web-Präsenzen.</p>
+      <ul class="service-items">
+        <li>WordPress & Elementor Pro</li>
+        <li>Custom Themes & Plugins</li>
+        <li>Landing Pages</li>
+        <li>Performance-Optimierung</li>
+      </ul>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <span class="service-icon">◉</span>
+      <div class="service-name">Marketing &<br>Werbung</div>
+      <p class="service-desc">Digitale Kampagnen mit Wirkung. Von der Strategie bis zur Analyse — alles aus einer Hand.</p>
+      <ul class="service-items">
+        <li>Meta Ads (Facebook & Instagram)</li>
+        <li>Kampagnenstrategie</li>
+        <li>Ad-Creative & Copywriting</li>
+        <li>Performance-Analyse</li>
+      </ul>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <span class="service-icon">◇</span>
+      <div class="service-name">Branding &<br>Design</div>
+      <p class="service-desc">Visuelle Identitäten, die im Gedächtnis bleiben. Vom Logo bis zum konsistenten Markenauftritt.</p>
+      <ul class="service-items">
+        <li>Logo & Corporate Design</li>
+        <li>Brand Guidelines</li>
+        <li>Social Media Assets</li>
+        <li>Print & Digital</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="portfolio-header">
+    <div>
+      <div class="section-tag reveal">Portfolio</div>
+      <h2 class="section-title reveal reveal-delay-1">Ausgewählte<br><em>Arbeiten</em>.</h2>
+    </div>
+    <a href="#contact" class="btn-ghost reveal">Alle Projekte anfragen</a>
+  </div>
+  <div class="portfolio-grid">
+    <div class="project-card reveal">
+      <div class="project-visual">
+        <div class="pattern-grid"></div>
+        <div class="project-tag-overlay">Web Design</div>
+        <div class="project-num-overlay">01</div>
+      </div>
+      <div class="project-info">
+        <div class="project-title">Dojo-Kids</div>
+        <div class="project-subtitle">Kampfkunstschule — Landing Page & Lead-Funnel</div>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-visual">
+        <div class="pattern-dots"></div>
+        <div class="project-tag-overlay">Branding</div>
+        <div class="project-num-overlay">02</div>
+      </div>
+      <div class="project-info">
+        <div class="project-title">Zimmermann Bau</div>
+        <div class="project-subtitle">Recruiting-Kampagne & Corporate Identity</div>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-visual">
+        <div class="pattern-lines"></div>
+        <div class="project-tag-overlay">Meta Ads</div>
+        <div class="project-num-overlay">03</div>
+      </div>
+      <div class="project-info">
+        <div class="project-title">E-Commerce Brand</div>
+        <div class="project-subtitle">Performance-Kampagne — 3× ROAS</div>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-visual">
+        <div class="pattern-grid"></div>
+        <div class="project-tag-overlay">Web Design</div>
+        <div class="project-num-overlay">04</div>
+      </div>
+      <div class="project-info">
+        <div class="project-title">Handwerk Digital</div>
+        <div class="project-subtitle">Komplettrelaunch — Website & SEO</div>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-visual">
+        <div class="pattern-dots"></div>
+        <div class="project-tag-overlay">Strategie</div>
+        <div class="project-num-overlay">05</div>
+      </div>
+      <div class="project-info">
+        <div class="project-title">Local Business</div>
+        <div class="project-subtitle">Brand Identity & Social Media</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-tag reveal" style="justify-content:center;">Kontakt</div>
+    <h2 class="contact-title reveal reveal-delay-1">
+      Bereit für<br>etwas <em>Großes</em>?
+    </h2>
+    <p class="contact-text reveal reveal-delay-2">
+      Ich nehme aktuell neue Projekte an. Schreib mir — 
+      ich melde mich innerhalb von 24 Stunden.
+    </p>
+    <a href="mailto:hallo@stvld.de" class="contact-email reveal reveal-delay-3">hallo@stvld.de</a>
+    <br>
+    <a href="mailto:hallo@stvld.de" class="btn-primary reveal reveal-delay-4">Projekt anfragen</a>
+    <div class="contact-links reveal">
+      <a href="#" class="contact-link">Instagram</a>
+      <span class="contact-dot"></span>
+      <a href="#" class="contact-link">LinkedIn</a>
+      <span class="contact-dot"></span>
+      <a href="#" class="contact-link">Behance</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#hero" class="footer-logo">ST<span>V</span>LD</a>
+  <span class="footer-copy">© 2025 STVLD — Alle Rechte vorbehalten</span>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Hero immediate reveal
+  document.querySelectorAll('#hero .reveal').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), 200 + i * 120);
+  });
+</script>
+</body>
+</html>
